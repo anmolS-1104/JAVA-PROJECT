@@ -10,10 +10,11 @@ import java.util.concurrent.CompletableFuture;
 
 public class ApiClient {
 
-    private static final String BASE_URL = "http://complaint-system-backend-env.eba-3fbgyqbk.ap-south-1.elasticbeanstalk.com";
+    private static final String BASE_URL = "https://complaint-system-backend-wd26.onrender.com";
 
     private static final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
+            .connectTimeout(Duration.ofSeconds(60))
+            .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
 
     // Static Methods for FXML Controllers
@@ -22,7 +23,7 @@ public class ApiClient {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(fullUrl))
                 .header("Content-Type", "application/json")
-                .timeout(Duration.ofSeconds(15))
+                .timeout(Duration.ofSeconds(60))
                 .POST(HttpRequest.BodyPublishers.ofString(jsonPayload != null ? jsonPayload : ""))
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -33,7 +34,7 @@ public class ApiClient {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(fullUrl))
                 .header("Accept", "application/json")
-                .timeout(Duration.ofSeconds(15))
+                .timeout(Duration.ofSeconds(60))
                 .GET()
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -44,7 +45,7 @@ public class ApiClient {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(fullUrl))
                 .header("Content-Type", "application/json")
-                .timeout(Duration.ofSeconds(15))
+                .timeout(Duration.ofSeconds(60))
                 .PUT(HttpRequest.BodyPublishers.ofString(jsonPayload != null ? jsonPayload : ""))
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -54,7 +55,7 @@ public class ApiClient {
         String fullUrl = BASE_URL + (endpoint.startsWith("/") ? endpoint : "/" + endpoint);
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(fullUrl))
-                .timeout(Duration.ofSeconds(15))
+                .timeout(Duration.ofSeconds(60))
                 .DELETE()
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -65,7 +66,7 @@ public class ApiClient {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + "/api/complaints"))
                 .header("Accept", "application/json")
-                .timeout(Duration.ofSeconds(15))
+                .timeout(Duration.ofSeconds(60))
                 .GET()
                 .build();
 
@@ -85,7 +86,7 @@ public class ApiClient {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + "/api/complaints"))
                 .header("Content-Type", "application/json")
-                .timeout(Duration.ofSeconds(15))
+                .timeout(Duration.ofSeconds(60))
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
