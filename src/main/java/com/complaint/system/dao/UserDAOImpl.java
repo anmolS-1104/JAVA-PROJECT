@@ -22,7 +22,7 @@ public class UserDAOImpl implements UserDAO {
                 if (rs.next()) {
                     User user = new User();
                     user.setId(rs.getInt("id"));
-                    user.setName(rs.getString("name"));
+                    user.setName(rs.getString("full_name"));
                     user.setEmail(rs.getString("email"));
                     user.setPassword(rs.getString("password"));
                     user.setPhone(rs.getString("phone"));
@@ -38,18 +38,50 @@ public class UserDAOImpl implements UserDAO {
 
     @Override
     public boolean save(User user) {
-        String sql = "INSERT INTO users (name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (full_name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail());
             ps.setString(3, user.getPassword());
             ps.setString(4, user.getPhone());
-            ps.setString(5, user.getRole());
+            ps.setString(5, user.getRole() != null ? user.getRole() : "CUSTOMER");
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
+    }
+
+    @Override
+    public boolean registerUser(User user) {
+        return save(user);
+    }
+
+    @Override
+    public User loginUser(String email, String password) {
+        User user = findByEmail(email);
+        if (user != null && user.getPassword() != null && user.getPassword().equals(password)) {
+            return user;
+        }
+        return null;
+    }
+
+    @Override
+    public User loginUser(String email, String password, String role) {
+        User user = findByEmail(email);
+        if (user != null
+                && user.getPassword() != null
+                && user.getPassword().equals(password)
+                && (role == null || role.equalsIgnoreCase(user.getRole()))) {
+            return user;
+        }
+        return null;
+    }
+
+    @Override
+    public User loginUser(User user) {
+        if (user == null) return null;
+        return loginUser(user.getEmail(), user.getPassword(), user.getRole());
     }
 }

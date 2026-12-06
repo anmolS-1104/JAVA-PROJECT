@@ -6,8 +6,8 @@ import java.sql.SQLException;
 
 public class DBConnection {
 
-    private static final String DEFAULT_RDS_URL =
-            "jdbc:mysql://complaints-db.czoe06ig4twu.ap-south-1.rds.amazonaws.com:3306/complaints_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+    private static final String DEFAULT_TIDB_URL =
+            "jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/complaints_db?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&serverTimezone=UTC";
 
     static {
         try {
@@ -21,20 +21,20 @@ public class DBConnection {
         String envUrl = System.getenv("SPRING_DATASOURCE_URL");
 
         String finalUrl;
-        if (envUrl != null && envUrl.contains("3306") && envUrl.contains("complaints_db")) {
+        if (envUrl != null && !envUrl.trim().isEmpty() && envUrl.contains("complaints_db")) {
             finalUrl = envUrl.trim();
         } else {
-            finalUrl = DEFAULT_RDS_URL;
+            finalUrl = DEFAULT_TIDB_URL;
         }
 
         String user = System.getenv("SPRING_DATASOURCE_USERNAME");
         if (user == null || user.trim().isEmpty()) {
-            user = "admin";
+            user = "3GGriV7gH1Piz1r.root";
         }
 
         String pass = System.getenv("SPRING_DATASOURCE_PASSWORD");
         if (pass == null || pass.trim().isEmpty()) {
-            pass = "BarclaysCMS#2026"; // Database instance password
+            pass = "M9lLTeQ61j9VvdMJ";
         }
 
         return DriverManager.getConnection(finalUrl, user.trim(), pass.trim());
